@@ -1,0 +1,391 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Game Quiz Arena</title>
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;600;700&family=Poppins:wght@500;600;700&display=swap');
+        
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+        
+        body {
+            background: linear-gradient(135deg, #1a1a2e, #16213e, #0f3460);
+            color: #ffffff;
+            font-family: 'Inter', sans-serif;
+            min-height: 100vh;
+        }
+
+        /* LOADING SCREEN */
+        #loading-screen {
+            position: fixed;
+            top: 0; left: 0; width: 100%; height: 100%;
+            background: linear-gradient(135deg, #0f1629, #1a1a2e);
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            z-index: 9999;
+            transition: opacity 1s ease;
+        }
+
+        .typing-text {
+            font-family: 'Poppins', sans-serif;
+            font-size: 1.8rem;
+            margin-bottom: 40px;
+            color: #00ffcc;
+            min-height: 70px;
+            text-align: center;
+        }
+
+        .loader {
+            width: 320px;
+            height: 6px;
+            background: #334155;
+            border-radius: 9999px;
+            overflow: hidden;
+        }
+
+        .loader-bar {
+            height: 100%;
+            width: 0%;
+            background: linear-gradient(to right, #00ffcc, #ff00cc);
+            animation: loading 10s linear forwards;
+        }
+
+        @keyframes loading {
+            from { width: 0%; }
+            to { width: 100%; }
+        }
+
+        .loading-text {
+            margin-top: 25px;
+            font-size: 1.1rem;
+            opacity: 0.8;
+        }
+
+        /* Main Content */
+        header { text-align: center; padding: 30px 20px; background: rgba(0,0,0,0.6); backdrop-filter: blur(10px); }
+        h1 {
+            font-family: 'Poppins', sans-serif;
+            font-size: 3rem;
+            font-weight: 700;
+            background: linear-gradient(90deg, #00ffcc, #ff00cc);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+        }
+        .subtitle { font-size: 1.1rem; opacity: 0.9; margin-top: 8px; }
+        
+        .container { max-width: 1000px; margin: 40px auto; padding: 0 20px; }
+        
+        .menu {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));
+            gap: 25px;
+            margin: 50px 0;
+        }
+        
+        .game-btn {
+            background: rgba(255,255,255,0.08);
+            border: 2px solid rgba(0, 255, 200, 0.4);
+            padding: 35px 20px;
+            text-align: center;
+            border-radius: 24px;
+            cursor: pointer;
+            transition: all 0.4s ease;
+        }
+        .game-btn:hover {
+            transform: translateY(-12px);
+            background: rgba(0, 255, 200, 0.15);
+            border-color: #00ffcc;
+            box-shadow: 0 25px 50px rgba(0, 255, 200, 0.25);
+        }
+        
+        .logo { width: 120px; height: 120px; object-fit: contain; margin-bottom: 15px; border-radius: 16px; box-shadow: 0 10px 20px rgba(0,0,0,0.3); }
+        
+        .all-games-text {
+            font-size: 1.8rem;
+            font-weight: 700;
+            margin: 15px 0;
+            color: #00ffcc;
+        }
+
+        .quiz-container {
+            display: none;
+            background: rgba(20, 20, 40, 0.95);
+            border-radius: 24px;
+            padding: 40px;
+            box-shadow: 0 25px 50px rgba(0, 0, 0, 0.5);
+        }
+        
+        .question { font-size: 1.55rem; line-height: 1.4; margin-bottom: 35px; font-weight: 600; }
+        .options { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; }
+        
+        .option {
+            background: rgba(255,255,255,0.1);
+            padding: 22px;
+            border-radius: 16px;
+            cursor: pointer;
+            transition: all 0.3s;
+            font-size: 1.1rem;
+            border: 2px solid transparent;
+        }
+        .option:hover { background: rgba(0, 255, 200, 0.2); transform: translateX(10px); }
+        .option.correct { background: #00cc88 !important; color: white; border-color: #00ffcc; }
+        .option.wrong { background: #ff3366 !important; color: white; }
+        
+        .score { text-align: center; font-size: 1.4rem; margin-bottom: 25px; font-weight: 600; }
+        
+        .progress {
+            height: 14px;
+            background: #334155;
+            border-radius: 9999px;
+            overflow: hidden;
+            margin: 25px 0;
+        }
+        .progress-bar {
+            height: 100%;
+            background: linear-gradient(to right, #00ff88, #00ffcc, #ff00cc);
+            width: 0%;
+            transition: width 0.6s ease;
+        }
+        
+        .controls { display: flex; justify-content: space-between; margin-top: 30px; flex-wrap: wrap; gap: 15px; }
+        
+        button {
+            font-family: 'Poppins', sans-serif;
+            padding: 14px 32px;
+            font-size: 1.1rem;
+            border: none;
+            border-radius: 12px;
+            cursor: pointer;
+            transition: all 0.3s;
+            font-weight: 600;
+        }
+        button:hover { transform: scale(1.05); }
+        
+        .sound-controls {
+            position: fixed; bottom: 30px; right: 30px;
+            background: rgba(15, 23, 42, 0.95);
+            padding: 12px 18px;
+            border-radius: 9999px;
+            display: flex; gap: 12px;
+            box-shadow: 0 10px 30px rgba(0,0,0,0.5);
+            z-index: 1000;
+        }
+    </style>
+</head>
+<body>
+
+    <!-- LOADING SCREEN -->
+    <div id="loading-screen">
+        <div class="typing-text" id="typing-text"></div>
+        <div class="loader">
+            <div class="loader-bar"></div>
+        </div>
+        <div class="loading-text">Memuat Arena Quiz...</div>
+    </div>
+
+    <header>
+        <h1>Game Quiz Arena</h1>
+        <p class="subtitle">Free Fire • Minecraft • Roblox • Mobile Legends</p>
+    </header>
+
+    <div class="container">
+        <div id="menu" class="menu">
+            <div class="game-btn" onclick="startQuiz('all')">
+                <div class="all-games-text">🎮 ALL GAMES</div>
+                <p style="font-size:1.1rem; opacity:0.9;">Mix Semua Game</p>
+            </div>
+            <div class="game-btn" onclick="startQuiz('ff')"><img src="https://files.catbox.moe/evhmv6.jpg" class="logo"><h3>🔥 FREE FIRE</h3></div>
+            <div class="game-btn" onclick="startQuiz('mc')"><img src="https://files.catbox.moe/qii6j6.jpg" class="logo"><h3>⛏️ MINECRAFT</h3></div>
+            <div class="game-btn" onclick="startQuiz('roblox')"><img src="https://files.catbox.moe/2fst1m.jpg" class="logo"><h3>🟥 ROBLOX</h3></div>
+            <div class="game-btn" onclick="startQuiz('ml')"><img src="https://files.catbox.moe/xbl6mq.jpg" class="logo"><h3>⚔️ MOBILE LEGENDS</h3></div>
+        </div>
+
+        <div id="quiz" class="quiz-container">
+            <div class="score">Skor: <span id="score">0</span> • <span id="qnum">1</span>/10</div>
+            <div class="progress"><div id="progress-bar" class="progress-bar"></div></div>
+            
+            <div id="question" class="question"></div>
+            <div id="options" class="options"></div>
+            
+            <div class="controls">
+                <button onclick="nextQuestion()" id="next-btn" style="display:none; background:#00ffcc; color:black;">Lanjut →</button>
+                <button onclick="restartQuiz()" style="background:#334155; color:white;">Kembali ke Menu</button>
+            </div>
+            
+            <div id="result" style="text-align:center; font-size:2.2rem; margin:40px 0; display:none;"></div>
+        </div>
+    </div>
+
+    <div class="sound-controls">
+        <button onclick="toggleBGM()" style="background:#1e2937; color:white;">🎵 Music</button>
+        <button onclick="changeTrack()" style="background:#1e2937; color:white;">⏭️ Ganti Lagu</button>
+    </div>
+
+    <!-- Audio -->
+    <audio id="bgm" loop><source src="https://files.catbox.moe/xxk7kj.mp3" type="audio/mpeg"></audio>
+    <audio id="bgm2" loop><source src="https://files.catbox.moe/qr8hfc.mp3" type="audio/mpeg"></audio>
+    <audio id="bgm3" loop><source src="https://files.catbox.moe/cm8egc.mp3" type="audio/mpeg"></audio>
+    <audio id="correct-sound"><source src="https://files.catbox.moe/15k74c.mp3" type="audio/mpeg"></audio>
+    <audio id="wrong-sound"><source src="https://files.catbox.moe/jwfmi6.mp3" type="audio/mpeg"></audio>
+
+    <script>
+        function typeWriter(text, element) {
+            element.innerHTML = '';
+            let i = 0;
+            const timer = setInterval(() => {
+                if (i < text.length) {
+                    element.innerHTML += text.charAt(i);
+                    i++;
+                } else clearInterval(timer);
+            }, 70);
+        }
+
+        function startLoading() {
+            const texts = ["Mempersiapkan Arena...", "Mengunduh Soal-Soal...", "Menyiapkan Sound Effect...", "Selamat Datang di Quiz Arena!"];
+            let i = 0;
+            const typingEl = document.getElementById('typing-text');
+            
+            setInterval(() => {
+                typeWriter(texts[i], typingEl);
+                i = (i + 1) % texts.length;
+            }, 2800);
+
+            setTimeout(() => {
+                document.getElementById('loading-screen').style.opacity = '0';
+                setTimeout(() => document.getElementById('loading-screen').style.display = 'none', 1000);
+            }, 10000);
+        }
+
+        let currentQuestions = [];
+        let currentIndex = 0;
+        let score = 0;
+        let currentTrack = 1;
+
+        const allQuestions = {
+            ff: [{q: "Tahun berapa Free Fire pertama kali dirilis?", a: ["2016", "2017", "2018", "2019"], correct: 1},{q: "Karakter yang menciptakan aura musik adalah?", a: ["Alok", "K", "Hayato", "Kelly"], correct: 0},{q: "Apa nama kendaraan tercepat?", a: ["Sports Car", "Jeep", "Motor", "Truck"], correct: 0},{q: "Berapa player maksimal dalam Classic?", a: ["40", "50", "60", "100"], correct: 1},{q: "Senjata terbaik untuk long range?", a: ["AK", "M4A1", "AWM", "SCAR"], correct: 2},{q: "Kemampuan utama Alok?", a: ["Healing", "Aura Musik", "Shield", "Dash"], correct: 1},{q: "Apa itu Booyah?", a: ["Menang match", "Kill 10 player", "Naik rank", "Beli skin"], correct: 0},{q: "Character robot di Free Fire?", a: ["Alok", "A124", "K", "Hayato"], correct: 1},{q: "Grenade yang membuat dinding es?", a: ["Flashbang", "Gloo Wall", "Smoke", "Molotov"], correct: 1},{q: "Map pertama Free Fire?", a: ["Bermuda", "Purgatory", "Kalahari", "Temple"], correct: 0}],
+            mc: [{q: "Siapa pencipta Minecraft?", a: ["Jeb", "Notch", "Steve", "Herobrine"], correct: 1},{q: "Mob yang meledak?", a: ["Zombie", "Creeper", "Skeleton", "Spider"], correct: 1},{q: "Boss di The End?", a: ["Wither", "Ender Dragon", "Guardian", "Blaze"], correct: 1},{q: "Untuk Nether Portal butuh?", a: ["Obsidian", "Diamond", "Gold", "Iron"], correct: 0},{q: "Makanan paling mengenyangkan?", a: ["Apple", "Steak", "Bread", "Cake"], correct: 1},{q: "Apa yang ditakuti Creeper?", a: ["Api", "Air", "Kucing", "Witch"], correct: 2},{q: "Alat mining tercepat?", a: ["Pickaxe", "Shovel", "Axe", "Sword"], correct: 0},{q: "Dimension selain Overworld & Nether?", a: ["The End", "Twilight", "Aether", "Void"], correct: 0},{q: "Item untuk teleport?", a: ["Ender Pearl", "Chorus Fruit", "Both", "None"], correct: 2},{q: "Block terkeras?", a: ["Obsidian", "Bedrock", "Diamond Block", "Ancient Debris"], correct: 1}],
+            roblox: [{q: "Mata uang Roblox?", a: ["Coins", "Diamonds", "Robux", "Gems"], correct: 2},{q: "Bahasa pemrograman Roblox?", a: ["Python", "Java", "Lua", "C#"], correct: 2},{q: "Tahun Roblox dirilis?", a: ["2004", "2006", "2008", "2010"], correct: 1},{q: "Tools untuk buat game?", a: ["Roblox Studio", "Game Maker", "Unity", "Unreal"], correct: 0},{q: "Apa itu Tycoon?", a: ["Game bertarung", "Game bisnis", "Game balap", "Game horror"], correct: 1},{q: "Maksimal teman?", a: ["100", "200", "500", "1000"], correct: 1},{q: "Apa singkatan ROBLOX?", a: ["Robots + Blocks", "Roll + Blocks", "Robot + Blocks", "None"], correct: 0},{q: "Game paling populer?", a: ["Adopt Me", "Blox Fruits", "Brookhaven", "Semua benar"], correct: 3},{q: "Creator Roblox?", a: ["David Baszucki", "Markus Persson", "Gabe Newell", "Elon Musk"], correct: 0},{q: "Apa itu 'Noob'?", a: ["Pemain baru", "Pemain pro", "Admin", "Hacker"], correct: 0}],
+            ml: [{q: "Developer Mobile Legends?", a: ["Garena", "Moonton", "Tencent", "Riot"], correct: 1},{q: "Hero dengan hook?", a: ["Franco", "Atlas", "Tigreal", "Badang"], correct: 0},{q: "Singkatan MLBB?", a: ["Mobile Legends Bang Bang", "My Legend Battle", "Mobile League", "Magic Legends"], correct: 0},{q: "Spell untuk kabur?", a: ["Flicker", "Purify", "Petrify", "Execute"], correct: 0},{q: "Marksman pemula?", a: ["Layla", "Miya", "Bruno", "Clint"], correct: 0},{q: "Hero tank terbaik?", a: ["Tigreal", "Atlas", "Franco", "Semua benar"], correct: 3},{q: "Apa itu 'Lord'?", a: ["Monster hutan", "Boss akhir", "Item legenda", "Skin"], correct: 0},{q: "Berapa hero yang tersedia?", a: ["100+", "120+", "80+", "150+"], correct: 0},{q: "Spell untuk heal tim?", a: ["Flameshot", "Regen", "Purify", "Flicker"], correct: 1},{q: "Tujuan utama game?", a: ["Hancurkan base musuh", "Kill semua", "Bertahan 30 menit", "Ambil Lord"], correct: 0}]
+        };
+
+        function getMixedQuestions() {
+            let mixed = [];
+            Object.values(allQuestions).forEach(arr => mixed = mixed.concat(arr));
+            return mixed.sort(() => Math.random() - 0.5).slice(0, 10);
+        }
+
+        function startQuiz(mode) {
+            document.getElementById('menu').style.display = 'none';
+            document.getElementById('quiz').style.display = 'block';
+            document.getElementById('result').style.display = 'none';
+            document.getElementById('options').style.display = 'grid';
+            
+            if (mode === 'all') currentQuestions = getMixedQuestions();
+            else currentQuestions = [...allQuestions[mode]].sort(() => Math.random() - 0.5);
+            
+            currentIndex = 0;
+            score = 0;
+            updateScore();
+            loadQuestion();
+        }
+
+        function loadQuestion() {
+            if (currentIndex >= currentQuestions.length) return endQuiz();
+            
+            const q = currentQuestions[currentIndex];
+            document.getElementById('question').innerHTML = `<strong>${q.q}</strong>`;
+            document.getElementById('qnum').textContent = currentIndex + 1;
+            
+            const optionsDiv = document.getElementById('options');
+            optionsDiv.innerHTML = '';
+            
+            q.a.forEach((answer, i) => {
+                const div = document.createElement('div');
+                div.className = 'option';
+                div.textContent = answer;
+                div.onclick = () => selectAnswer(i, div);
+                optionsDiv.appendChild(div);
+            });
+            
+            document.getElementById('next-btn').style.display = 'none';
+            updateProgress();
+        }
+
+        function selectAnswer(selected) {
+            const q = currentQuestions[currentIndex];
+            const options = document.querySelectorAll('.option');
+            
+            options.forEach((opt, i) => {
+                opt.onclick = null;
+                if (i === q.correct) opt.classList.add('correct');
+                if (i === selected && i !== q.correct) opt.classList.add('wrong');
+            });
+            
+            if (selected === q.correct) {
+                score += 10;
+                document.getElementById('correct-sound').play();
+            } else {
+                document.getElementById('wrong-sound').play();
+            }
+            
+            updateScore();
+            document.getElementById('next-btn').style.display = 'inline-block';
+            updateProgress();
+        }
+
+        function nextQuestion() {
+            currentIndex++;
+            loadQuestion();
+        }
+
+        function updateScore() { document.getElementById('score').textContent = score; }
+
+        function updateProgress() {
+            const percent = Math.round(((currentIndex + 1) / currentQuestions.length) * 100);
+            document.getElementById('progress-bar').style.width = percent + '%';
+        }
+
+        function endQuiz() {
+            document.getElementById('progress-bar').style.width = '100%';
+            const result = document.getElementById('result');
+            result.style.display = 'block';
+            document.getElementById('options').style.display = 'none';
+            
+            let msg = score >= 80 ? "🏆 Luar Biasa! Kamu Pro!" : score >= 60 ? "🔥 Mantap!" : "Semangat! Coba lagi ya";
+            
+            result.innerHTML = `
+                <h2>Quiz Selesai!</h2>
+                <p style="font-size:3rem;margin:20px 0;">${score} <small style="font-size:1.5rem">/100</small></p>
+                <p>${msg}</p>
+                <button onclick="restartQuiz()" style="background:#00ffcc;color:black;margin-top:20px;">Main Lagi</button>
+            `;
+        }
+
+        function restartQuiz() {
+            document.getElementById('quiz').style.display = 'none';
+            document.getElementById('menu').style.display = 'grid';
+            document.getElementById('result').style.display = 'none';
+            document.getElementById('options').style.display = 'grid';
+            currentIndex = 0;
+            score = 0;
+        }
+
+        function toggleBGM() {
+            const bgm = document.getElementById('bgm');
+            bgm.paused ? bgm.play() : bgm.pause();
+        }
+
+        function changeTrack() {
+            currentTrack = (currentTrack % 3) + 1;
+            const tracks = [document.getElementById('bgm'), document.getElementById('bgm2'), document.getElementById('bgm3')];
+            tracks.forEach(t => t.pause());
+            tracks[currentTrack-1].play();
+        }
+
+        window.onload = startLoading;
+    </script>
+</body>
+</html>
